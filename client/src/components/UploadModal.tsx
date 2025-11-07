@@ -9,16 +9,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface UploadModalProps {
   open: boolean;
   onClose: () => void;
-  onUpload: (file: File) => void;
 }
 
-export function UploadModal({ open, onClose, onUpload }: UploadModalProps) {
+export function UploadModal({ open, onClose }: UploadModalProps) {
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const { toast } = useToast();
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -47,11 +50,47 @@ export function UploadModal({ open, onClose, onUpload }: UploadModalProps) {
     }
   };
 
-  const handleUpload = () => {
-    if (selectedFile) {
-      onUpload(selectedFile);
+  const handleUpload = async () => {
+    if (!selectedFile) return;
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      const res = await fetch('/api/upload-csv', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to upload file');
+      }
+
+      const result = await res.json();
+      
+      toast({
+        title: "Upload successful",
+        description: `Processed ${result.summary.teachers} teachers, ${result.summary.courses} courses, and ${result.summary.studentGroups} student groups.`,
+      });
+
+      await queryClient.invalidateQueries({ queryKey: ['/api/classes/enriched'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/teachers'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/student-groups'] });
+
       setSelectedFile(null);
       onClose();
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload file",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -128,15 +167,20 @@ export function UploadModal({ open, onClose, onUpload }: UploadModalProps) {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} data-testid="button-cancel-upload">
+          <Button 
+            variant="outline" 
+            onClick={onClose} 
+            disabled={isUploading}
+            data-testid="button-cancel-upload"
+          >
             Cancel
           </Button>
           <Button 
             onClick={handleUpload} 
-            disabled={!selectedFile}
+            disabled={!selectedFile || isUploading}
             data-testid="button-process-schedule"
           >
-            Process & Schedule
+            {isUploading ? "Uploading..." : "Process & Schedule"}
           </Button>
         </DialogFooter>
       </DialogContent>

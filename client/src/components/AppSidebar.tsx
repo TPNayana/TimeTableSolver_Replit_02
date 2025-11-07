@@ -37,6 +37,10 @@ export function AppSidebar({ onUploadClick, onNewClassClick }: AppSidebarProps) 
     );
   };
 
+  const handleExport = () => {
+    window.location.href = '/api/export/schedule';
+  };
+
   return (
     <Sidebar>
       <SidebarContent>
@@ -142,6 +146,7 @@ export function AppSidebar({ onUploadClick, onNewClassClick }: AppSidebarProps) 
               <Button 
                 variant="outline" 
                 className="w-full justify-start gap-2"
+                onClick={handleExport}
                 data-testid="button-export"
               >
                 <Download className="h-4 w-4" />

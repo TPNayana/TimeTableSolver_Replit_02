@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { CalendarGrid } from "@/components/CalendarGrid";
@@ -6,6 +7,8 @@ import { UploadModal } from "@/components/UploadModal";
 import { EditClassModal } from "@/components/EditClassModal";
 import { ConflictBanner } from "@/components/ConflictBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface ClassEvent {
   id: string;
@@ -17,6 +20,9 @@ interface ClassEvent {
   startTime: string;
   endTime: string;
   hasConflict?: boolean;
+  courseId: string;
+  teacherId: string;
+  studentGroupId: string;
 }
 
 export default function Home() {
@@ -24,75 +30,11 @@ export default function Home() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<ClassEvent | null>(null);
   const [showConflictBanner, setShowConflictBanner] = useState(true);
+  const { toast } = useToast();
 
-  const [events, setEvents] = useState<ClassEvent[]>([
-    {
-      id: "1",
-      courseName: "Data Structures",
-      courseCode: "CS201",
-      teacherName: "Dr. Smith",
-      studentGroup: "CS-3A",
-      day: "Monday",
-      startTime: "09:00",
-      endTime: "10:00",
-      hasConflict: false,
-    },
-    {
-      id: "2",
-      courseName: "Calculus II",
-      courseCode: "MATH202",
-      teacherName: "Prof. Johnson",
-      studentGroup: "MATH-2B",
-      day: "Monday",
-      startTime: "10:00",
-      endTime: "11:00",
-      hasConflict: false,
-    },
-    {
-      id: "3",
-      courseName: "Database Systems",
-      courseCode: "CS301",
-      teacherName: "Dr. Smith",
-      studentGroup: "CS-4A",
-      day: "Tuesday",
-      startTime: "09:00",
-      endTime: "10:00",
-      hasConflict: true,
-    },
-    {
-      id: "4",
-      courseName: "Linear Algebra",
-      courseCode: "MATH301",
-      teacherName: "Dr. Williams",
-      studentGroup: "CS-3A",
-      day: "Wednesday",
-      startTime: "11:00",
-      endTime: "12:00",
-      hasConflict: false,
-    },
-    {
-      id: "5",
-      courseName: "Computer Networks",
-      courseCode: "CS401",
-      teacherName: "Prof. Brown",
-      studentGroup: "CS-4A",
-      day: "Thursday",
-      startTime: "14:00",
-      endTime: "15:00",
-      hasConflict: false,
-    },
-    {
-      id: "6",
-      courseName: "Algorithms",
-      courseCode: "CS202",
-      teacherName: "Dr. Smith",
-      studentGroup: "CS-3B",
-      day: "Friday",
-      startTime: "10:00",
-      endTime: "11:00",
-      hasConflict: true,
-    },
-  ]);
+  const { data: events = [], isLoading } = useQuery<ClassEvent[]>({
+    queryKey: ['/api/classes/enriched'],
+  });
 
   const conflictCount = events.filter(e => e.hasConflict).length;
 
@@ -106,43 +48,61 @@ export default function Home() {
     setEditModalOpen(true);
   };
 
-  const handleSaveEvent = (event: ClassEvent) => {
-    if (event.id) {
-      setEvents(prev => prev.map(e => e.id === event.id ? event : e));
-    } else {
-      const newEvent = { ...event, id: Date.now().toString() };
-      setEvents(prev => [...prev, newEvent]);
+  const handleSaveEvent = async (event: ClassEvent) => {
+    try {
+      if (event.id) {
+        await apiRequest('PATCH', `/api/classes/${event.id}`, {
+          courseId: event.courseId,
+          teacherId: event.teacherId,
+          studentGroupId: event.studentGroupId,
+          day: event.day,
+          startTime: event.startTime,
+          endTime: event.endTime,
+        });
+        toast({
+          title: "Class updated",
+          description: "The class has been updated successfully.",
+        });
+      } else {
+        await apiRequest('POST', '/api/classes', {
+          courseId: event.courseId,
+          teacherId: event.teacherId,
+          studentGroupId: event.studentGroupId,
+          day: event.day,
+          startTime: event.startTime,
+          endTime: event.endTime,
+        });
+        toast({
+          title: "Class created",
+          description: "The class has been created successfully.",
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: ['/api/classes/enriched'] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to save class",
+        variant: "destructive",
+      });
     }
   };
 
-  const handleDeleteEvent = (id: string) => {
-    setEvents(prev => prev.filter(e => e.id !== id));
+  const handleDeleteEvent = async (id: string) => {
+    try {
+      await apiRequest('DELETE', `/api/classes/${id}`, undefined);
+      toast({
+        title: "Class deleted",
+        description: "The class has been deleted successfully.",
+      });
+      await queryClient.invalidateQueries({ queryKey: ['/api/classes/enriched'] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to delete class",
+        variant: "destructive",
+      });
+    }
   };
-
-  const handleUpload = (file: File) => {
-    console.log('Processing file:', file.name);
-  };
-
-  const mockSuggestions = [
-    {
-      day: "Tuesday",
-      time: "10:00",
-      available: true,
-      conflicts: [],
-    },
-    {
-      day: "Wednesday",
-      time: "14:00",
-      available: true,
-      conflicts: [],
-    },
-    {
-      day: "Thursday",
-      time: "09:00",
-      available: false,
-      conflicts: ["Dr. Smith teaching CS301"],
-    },
-  ];
 
   const style = {
     "--sidebar-width": "20rem",
@@ -176,11 +136,17 @@ export default function Home() {
               <ThemeToggle />
             </header>
             <main className="flex-1 overflow-hidden p-4">
-              <CalendarGrid
-                events={events}
-                onEventClick={handleEventClick}
-                onEventDragStart={(event) => console.log('Dragging:', event)}
-              />
+              {isLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">Loading schedule...</p>
+                </div>
+              ) : (
+                <CalendarGrid
+                  events={events}
+                  onEventClick={handleEventClick}
+                  onEventDragStart={(event) => console.log('Dragging:', event)}
+                />
+              )}
             </main>
           </div>
         </div>
@@ -189,7 +155,6 @@ export default function Home() {
       <UploadModal
         open={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
-        onUpload={handleUpload}
       />
 
       <EditClassModal
@@ -198,7 +163,6 @@ export default function Home() {
         event={selectedEvent}
         onSave={handleSaveEvent}
         onDelete={handleDeleteEvent}
-        suggestions={mockSuggestions}
       />
     </>
   );

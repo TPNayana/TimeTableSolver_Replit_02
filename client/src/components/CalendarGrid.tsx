@@ -12,6 +12,9 @@ interface ClassEvent {
   startTime: string;
   endTime: string;
   hasConflict?: boolean;
+  courseId?: string;
+  teacherId?: string;
+  studentGroupId?: string;
 }
 
 interface CalendarGridProps {

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
+import type { Teacher, Course, StudentGroup } from "@shared/schema";
 
 interface ClassEvent {
   id: string;
@@ -29,6 +31,17 @@ interface ClassEvent {
   day: string;
   startTime: string;
   endTime: string;
+  courseId: string;
+  teacherId: string;
+  studentGroupId: string;
+}
+
+interface SmartSuggestion {
+  day: string;
+  startTime: string;
+  endTime: string;
+  available: boolean;
+  conflicts: string[];
 }
 
 interface EditClassModalProps {
@@ -37,15 +50,9 @@ interface EditClassModalProps {
   event: ClassEvent | null;
   onSave: (event: ClassEvent) => void;
   onDelete?: (id: string) => void;
-  suggestions?: Array<{
-    day: string;
-    time: string;
-    available: boolean;
-    conflicts: string[];
-  }>;
 }
 
-export function EditClassModal({ open, onClose, event, onSave, onDelete, suggestions }: EditClassModalProps) {
+export function EditClassModal({ open, onClose, event, onSave, onDelete }: EditClassModalProps) {
   const [formData, setFormData] = useState<ClassEvent>(
     event || {
       id: "",
@@ -56,8 +63,65 @@ export function EditClassModal({ open, onClose, event, onSave, onDelete, suggest
       day: "Monday",
       startTime: "09:00",
       endTime: "10:00",
+      courseId: "",
+      teacherId: "",
+      studentGroupId: "",
     }
   );
+
+  const { data: teachers = [], isLoading: loadingTeachers } = useQuery<Teacher[]>({
+    queryKey: ['/api/teachers'],
+    enabled: open,
+  });
+
+  const { data: courses = [], isLoading: loadingCourses } = useQuery<Course[]>({
+    queryKey: ['/api/courses'],
+    enabled: open,
+  });
+
+  const { data: studentGroups = [], isLoading: loadingGroups } = useQuery<StudentGroup[]>({
+    queryKey: ['/api/student-groups'],
+    enabled: open,
+  });
+
+  const { data: suggestions = [], isLoading: loadingSuggestions } = useQuery<SmartSuggestion[]>({
+    queryKey: ['/api/classes/smart-suggestions', formData.teacherId, formData.studentGroupId, event?.id],
+    queryFn: async () => {
+      const res = await fetch('/api/classes/smart-suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teacherId: formData.teacherId,
+          studentGroupId: formData.studentGroupId,
+          excludeClassId: event?.id,
+        }),
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to fetch suggestions');
+      return res.json();
+    },
+    enabled: open && !!formData.teacherId && !!formData.studentGroupId,
+  });
+
+  useEffect(() => {
+    if (event) {
+      setFormData(event);
+    } else {
+      setFormData({
+        id: "",
+        courseName: "",
+        courseCode: "",
+        teacherName: "",
+        studentGroup: "",
+        day: "Monday",
+        startTime: "09:00",
+        endTime: "10:00",
+        courseId: "",
+        teacherId: "",
+        studentGroupId: "",
+      });
+    }
+  }, [event, open]);
 
   const handleSave = () => {
     onSave(formData);
@@ -85,61 +149,81 @@ export function EditClassModal({ open, onClose, event, onSave, onDelete, suggest
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="courseName">Course Name</Label>
-              <Input
-                id="courseName"
-                value={formData.courseName}
-                onChange={(e) => setFormData({ ...formData, courseName: e.target.value })}
-                placeholder="e.g., Data Structures"
-                data-testid="input-course-name"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="courseCode">Course Code</Label>
-              <Input
-                id="courseCode"
-                value={formData.courseCode}
-                onChange={(e) => setFormData({ ...formData, courseCode: e.target.value })}
-                placeholder="e.g., CS201"
-                data-testid="input-course-code"
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="course">Course</Label>
+            <Select
+              value={formData.courseId}
+              onValueChange={(value) => {
+                const course = courses.find(c => c.id === value);
+                setFormData({
+                  ...formData,
+                  courseId: value,
+                  courseName: course?.name || "",
+                  courseCode: course?.code || "",
+                });
+              }}
+            >
+              <SelectTrigger data-testid="select-course">
+                <SelectValue placeholder={loadingCourses ? "Loading courses..." : "Select course"} />
+              </SelectTrigger>
+              <SelectContent>
+                {courses.map((course) => (
+                  <SelectItem key={course.id} value={course.id}>
+                    {course.code} - {course.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="teacher">Teacher</Label>
               <Select
-                value={formData.teacherName}
-                onValueChange={(value) => setFormData({ ...formData, teacherName: value })}
+                value={formData.teacherId}
+                onValueChange={(value) => {
+                  const teacher = teachers.find(t => t.id === value);
+                  setFormData({
+                    ...formData,
+                    teacherId: value,
+                    teacherName: teacher?.name || "",
+                  });
+                }}
               >
                 <SelectTrigger data-testid="select-teacher">
-                  <SelectValue placeholder="Select teacher" />
+                  <SelectValue placeholder={loadingTeachers ? "Loading teachers..." : "Select teacher"} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Dr. Smith">Dr. Smith</SelectItem>
-                  <SelectItem value="Prof. Johnson">Prof. Johnson</SelectItem>
-                  <SelectItem value="Dr. Williams">Dr. Williams</SelectItem>
-                  <SelectItem value="Prof. Brown">Prof. Brown</SelectItem>
+                  {teachers.map((teacher) => (
+                    <SelectItem key={teacher.id} value={teacher.id}>
+                      {teacher.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="studentGroup">Student Group</Label>
               <Select
-                value={formData.studentGroup}
-                onValueChange={(value) => setFormData({ ...formData, studentGroup: value })}
+                value={formData.studentGroupId}
+                onValueChange={(value) => {
+                  const group = studentGroups.find(g => g.id === value);
+                  setFormData({
+                    ...formData,
+                    studentGroupId: value,
+                    studentGroup: group?.name || "",
+                  });
+                }}
               >
                 <SelectTrigger data-testid="select-student-group">
-                  <SelectValue placeholder="Select group" />
+                  <SelectValue placeholder={loadingGroups ? "Loading groups..." : "Select group"} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="CS-3A">CS-3A</SelectItem>
-                  <SelectItem value="CS-3B">CS-3B</SelectItem>
-                  <SelectItem value="MATH-2A">MATH-2A</SelectItem>
-                  <SelectItem value="MATH-2B">MATH-2B</SelectItem>
+                  {studentGroups.map((group) => (
+                    <SelectItem key={group.id} value={group.id}>
+                      {group.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -204,53 +288,63 @@ export function EditClassModal({ open, onClose, event, onSave, onDelete, suggest
             </div>
           </div>
 
-          {suggestions && suggestions.length > 0 && (
+          {formData.teacherId && formData.studentGroupId && (
             <>
               <Separator />
               <div className="space-y-2">
                 <Label className="text-xs font-medium uppercase tracking-wide">
                   Smart Suggestions
                 </Label>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {suggestions.map((suggestion, idx) => (
-                    <div
-                      key={idx}
-                      className={`p-3 rounded-md border ${
-                        suggestion.available
-                          ? 'border-border bg-card hover-elevate cursor-pointer'
-                          : 'border-destructive/50 bg-destructive/5'
-                      }`}
-                      onClick={() => {
-                        if (suggestion.available) {
-                          setFormData({
-                            ...formData,
-                            day: suggestion.day,
-                            startTime: suggestion.time,
-                          });
-                        }
-                      }}
-                      data-testid={`suggestion-${idx}`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          {suggestion.available ? (
-                            <Check className="h-4 w-4 text-primary" />
-                          ) : (
-                            <AlertCircle className="h-4 w-4 text-destructive" />
+                {loadingSuggestions ? (
+                  <div className="flex items-center justify-center p-4">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="ml-2 text-sm text-muted-foreground">Loading suggestions...</span>
+                  </div>
+                ) : suggestions.length > 0 ? (
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {suggestions.map((suggestion, idx) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-md border ${
+                          suggestion.available
+                            ? 'border-border bg-card hover-elevate cursor-pointer'
+                            : 'border-destructive/50 bg-destructive/5'
+                        }`}
+                        onClick={() => {
+                          if (suggestion.available) {
+                            setFormData({
+                              ...formData,
+                              day: suggestion.day,
+                              startTime: suggestion.startTime,
+                              endTime: suggestion.endTime,
+                            });
+                          }
+                        }}
+                        data-testid={`suggestion-${idx}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            {suggestion.available ? (
+                              <Check className="h-4 w-4 text-primary" />
+                            ) : (
+                              <AlertCircle className="h-4 w-4 text-destructive" />
+                            )}
+                            <span className="text-sm font-medium">
+                              {suggestion.day}, {suggestion.startTime} - {suggestion.endTime}
+                            </span>
+                          </div>
+                          {!suggestion.available && (
+                            <span className="text-xs text-destructive">
+                              {suggestion.conflicts.length} conflict(s)
+                            </span>
                           )}
-                          <span className="text-sm font-medium">
-                            {suggestion.day}, {suggestion.time}
-                          </span>
                         </div>
-                        {!suggestion.available && (
-                          <span className="text-xs text-destructive">
-                            {suggestion.conflicts.length} conflict(s)
-                          </span>
-                        )}
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No suggestions available</p>
+                )}
               </div>
             </>
           )}
