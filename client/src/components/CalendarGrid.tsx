@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { ClassEventCard } from "./ClassEventCard";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+interface ClassEvent {
+  id: string;
+  courseName: string;
+  courseCode: string;
+  teacherName: string;
+  studentGroup: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  hasConflict?: boolean;
+}
+
+interface CalendarGridProps {
+  events: ClassEvent[];
+  onEventClick: (event: ClassEvent) => void;
+  onEventDragStart?: (event: ClassEvent) => void;
+}
+
+export function CalendarGrid({ events, onEventClick, onEventDragStart }: CalendarGridProps) {
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const timeSlots = [
+    "08:00", "09:00", "10:00", "11:00", "12:00", 
+    "13:00", "14:00", "15:00", "16:00", "17:00"
+  ];
+
+  const getEventsForSlot = (day: string, time: string) => {
+    return events.filter(event => 
+      event.day === day && event.startTime === time
+    );
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="min-w-max">
+            <div className="sticky top-0 z-20 bg-background border-b">
+              <div className="flex">
+                <div className="w-20 flex-shrink-0 border-r bg-card p-2">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Time
+                  </span>
+                </div>
+                {days.map((day) => (
+                  <div
+                    key={day}
+                    className="flex-1 min-w-[200px] border-r last:border-r-0 p-2 bg-card"
+                  >
+                    <div className="text-sm font-semibold" data-testid={`text-day-${day.toLowerCase()}`}>
+                      {day}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="divide-y">
+              {timeSlots.map((time, timeIndex) => (
+                <div key={time} className="flex" data-testid={`row-time-${time}`}>
+                  <div className="w-20 flex-shrink-0 border-r p-2 bg-muted/30">
+                    <span className="text-xs text-muted-foreground">{time}</span>
+                  </div>
+                  {days.map((day) => {
+                    const slotEvents = getEventsForSlot(day, time);
+                    return (
+                      <div
+                        key={`${day}-${time}`}
+                        className="flex-1 min-w-[200px] border-r last:border-r-0 p-2 min-h-[80px] hover-elevate"
+                        data-testid={`cell-${day.toLowerCase()}-${time}`}
+                      >
+                        {slotEvents.length === 0 ? (
+                          <div className="h-full border border-dashed border-border/50 rounded-md" />
+                        ) : (
+                          <div className="space-y-2">
+                            {slotEvents.map((event) => (
+                              <ClassEventCard
+                                key={event.id}
+                                event={event}
+                                onClick={() => onEventClick(event)}
+                                onDragStart={() => onEventDragStart?.(event)}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
+  );
+}
