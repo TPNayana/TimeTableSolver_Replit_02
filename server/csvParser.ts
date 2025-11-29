@@ -155,3 +155,103 @@ function parseCSVLine(line: string): string[] {
   values.push(current);
   return values;
 }
+
+export function parseExcel(buffer: Buffer): ParsedTimetableData {
+  const XLSX = require('xlsx');
+  const workbook = XLSX.read(buffer, { type: 'buffer' });
+  const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+  
+  if (!worksheet) {
+    throw new Error('Excel file is empty or has no worksheets');
+  }
+
+  const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+  
+  if (rows.length === 0) {
+    throw new Error('Excel file has no data rows');
+  }
+
+  // Get header from first row keys
+  const firstRow = rows[0] as Record<string, string>;
+  const header = Object.keys(firstRow).map(h => h.trim().toLowerCase());
+
+  // Find column indices
+  const courseNameIdx = findColumnIndex(header, ['course name', 'coursename', 'course']);
+  const courseCodeIdx = findColumnIndex(header, ['course code', 'coursecode', 'code']);
+  const teacherNameIdx = findColumnIndex(header, ['teacher name', 'teachername', 'teacher']);
+  const studentGroupIdx = findColumnIndex(header, ['student group', 'studentgroup', 'group']);
+  const durationIdx = findColumnIndex(header, ['duration', 'hours', 'start time', 'time']);
+  const dayIdx = findColumnIndex(header, ['day', 'day of week', 'dayofweek']);
+  const departmentIdx = findColumnIndex(header, ['department', 'dept']);
+
+  if (courseNameIdx === -1 || courseCodeIdx === -1 || teacherNameIdx === -1 || studentGroupIdx === -1) {
+    throw new Error('Excel must contain columns: Course Name, Course Code, Teacher Name, Student Group');
+  }
+
+  const teacherSet = new Set<string>();
+  const studentGroupSet = new Set<string>();
+  const courses: ParsedTimetableData['courses'] = [];
+  const schedules: ParsedTimetableData['schedules'] = [];
+
+  // Get actual header names for accessing object keys
+  const headerNames = Object.keys(firstRow);
+  const courseNameKey = headerNames[courseNameIdx];
+  const courseCodeKey = headerNames[courseCodeIdx];
+  const teacherNameKey = headerNames[teacherNameIdx];
+  const studentGroupKey = headerNames[studentGroupIdx];
+  const durationKey = durationIdx !== -1 ? headerNames[durationIdx] : undefined;
+  const dayKey = dayIdx !== -1 ? headerNames[dayIdx] : undefined;
+  const departmentKey = departmentIdx !== -1 ? headerNames[departmentIdx] : undefined;
+
+  // Parse data rows
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i] as Record<string, string>;
+    
+    const courseName = row[courseNameKey]?.toString().trim();
+    const courseCode = row[courseCodeKey]?.toString().trim();
+    const teacherName = row[teacherNameKey]?.toString().trim();
+    const studentGroup = row[studentGroupKey]?.toString().trim();
+    const durationStr = durationKey ? row[durationKey]?.toString().trim() : '';
+    const dayStr = dayKey ? row[dayKey]?.toString().trim() : undefined;
+    const department = departmentKey ? row[departmentKey]?.toString().trim() : undefined;
+
+    if (!courseName || !courseCode || !teacherName || !studentGroup) {
+      console.warn(`Skipping row ${i + 2}: Missing required fields`);
+      continue;
+    }
+
+    teacherSet.add(teacherName);
+    studentGroupSet.add(studentGroup);
+
+    // Avoid duplicate courses
+    if (!courses.find(c => c.code === courseCode)) {
+      courses.push({
+        name: courseName,
+        code: courseCode,
+        department,
+        duration: 1,
+      });
+    }
+
+    // Try to parse time from duration column
+    const parsedStartTime = parseTimeFormat(durationStr);
+    if (parsedStartTime) {
+      const endTime = addHours(parsedStartTime, 1);
+      schedules.push({
+        courseCode,
+        teacherName,
+        studentGroup,
+        startTime: parsedStartTime,
+        endTime,
+        day: dayStr,
+      });
+    }
+  }
+
+  return {
+    teachers: Array.from(teacherSet).map(name => ({ name })),
+    studentGroups: Array.from(studentGroupSet).map(name => ({ name })),
+    courses,
+    schedules: schedules.length > 0 ? schedules : undefined,
+  };
+}

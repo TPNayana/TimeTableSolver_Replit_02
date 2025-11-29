@@ -8,7 +8,7 @@ import {
   insertClassSchema,
 } from "@shared/schema";
 import { detectConflicts, generateSmartSuggestions } from "./conflictDetection";
-import { parseCSV } from "./csvParser";
+import { parseCSV, parseExcel } from "./csvParser";
 import { generateSchedule } from "./scheduler";
 import multer from "multer";
 
@@ -227,15 +227,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(204).send();
   });
 
-  // CSV Upload
+  // CSV/Excel Upload
   app.post("/api/upload-csv", upload.single('file'), async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
     try {
-      const csvContent = req.file.buffer.toString('utf-8');
-      const parsedData = parseCSV(csvContent);
+      let parsedData;
+      const fileName = req.file.originalname.toLowerCase();
+      
+      if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+        parsedData = parseExcel(req.file.buffer);
+      } else if (fileName.endsWith('.csv')) {
+        const csvContent = req.file.buffer.toString('utf-8');
+        parsedData = parseCSV(csvContent);
+      } else {
+        return res.status(400).json({ 
+          error: "Unsupported file format", 
+          details: "Please upload a CSV or Excel (.xlsx/.xls) file"
+        });
+      }
 
       // Create teachers
       const teacherMap = new Map<string, string>();
@@ -311,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({
-        message: "CSV processed successfully",
+        message: "File processed successfully",
         summary: {
           teachers: parsedData.teachers.length,
           studentGroups: parsedData.studentGroups.length,
@@ -324,9 +336,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scheduledClasses: createdClasses,
       });
     } catch (error) {
-      console.error("CSV parsing error:", error);
+      console.error("File parsing error:", error);
       res.status(400).json({ 
-        error: "Failed to parse CSV file", 
+        error: "Failed to parse file", 
         details: error instanceof Error ? error.message : "Unknown error" 
       });
     }
