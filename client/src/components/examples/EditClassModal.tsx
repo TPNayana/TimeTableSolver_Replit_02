@@ -14,6 +14,9 @@ export default function EditClassModalExample() {
     day: "Monday",
     startTime: "09:00",
     endTime: "10:00",
+    courseId: "course-1",
+    teacherId: "teacher-1",
+    studentGroupId: "group-1",
   };
 
   const mockSuggestions = [
