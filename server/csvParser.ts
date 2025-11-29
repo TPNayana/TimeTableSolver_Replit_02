@@ -11,6 +11,36 @@ export interface ParsedTimetableData {
   teachers: Array<{ name: string; department?: string }>;
   studentGroups: Array<{ name: string; department?: string }>;
   courses: Array<{ name: string; code: string; department?: string; duration: number }>;
+  schedules?: Array<{ courseCode: string; teacherName: string; studentGroup: string; startTime: string; endTime: string }>;
+}
+
+function parseTimeFormat(timeStr: string): string | null {
+  if (!timeStr) return null;
+  const cleaned = timeStr.trim().toUpperCase();
+  
+  // Try parsing "8.00 am", "8:00 am", "08:00", "8am", etc.
+  const timeRegex = /^(\d{1,2})[:.′]?(\d{0,2})\s*(am|pm)?$/i;
+  const match = cleaned.match(timeRegex);
+  
+  if (!match) return null;
+  
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2] ? parseInt(match[2], 10) : 0;
+  const meridiem = match[3];
+  
+  if (meridiem) {
+    if (meridiem === 'PM' && hours !== 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+  }
+  
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+function addHours(time: string, hours: number): string {
+  const [h, m] = time.split(':').map(Number);
+  let newHours = h + hours;
+  newHours = newHours % 24;
+  return `${String(newHours).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 export function parseCSV(csvContent: string): ParsedTimetableData {
@@ -27,7 +57,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
   const courseCodeIdx = findColumnIndex(header, ['course code', 'coursecode', 'code']);
   const teacherNameIdx = findColumnIndex(header, ['teacher name', 'teachername', 'teacher']);
   const studentGroupIdx = findColumnIndex(header, ['student group', 'studentgroup', 'group']);
-  const durationIdx = findColumnIndex(header, ['duration', 'hours']);
+  const durationIdx = findColumnIndex(header, ['duration', 'hours', 'start time', 'time']);
   const departmentIdx = findColumnIndex(header, ['department', 'dept']);
 
   if (courseNameIdx === -1 || courseCodeIdx === -1 || teacherNameIdx === -1 || studentGroupIdx === -1) {
@@ -37,6 +67,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
   const teacherSet = new Set<string>();
   const studentGroupSet = new Set<string>();
   const courses: ParsedTimetableData['courses'] = [];
+  const schedules: ParsedTimetableData['schedules'] = [];
 
   // Parse data rows
   for (let i = 1; i < lines.length; i++) {
@@ -49,7 +80,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
     const courseCode = values[courseCodeIdx]?.trim();
     const teacherName = values[teacherNameIdx]?.trim();
     const studentGroup = values[studentGroupIdx]?.trim();
-    const duration = durationIdx !== -1 ? parseInt(values[durationIdx]?.trim() || '1') : 1;
+    const durationStr = durationIdx !== -1 ? values[durationIdx]?.trim() : '';
     const department = departmentIdx !== -1 ? values[departmentIdx]?.trim() : undefined;
 
     if (!courseName || !courseCode || !teacherName || !studentGroup) {
@@ -66,7 +97,20 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
         name: courseName,
         code: courseCode,
         department,
-        duration: isNaN(duration) ? 1 : duration,
+        duration: 1,
+      });
+    }
+
+    // Try to parse time from duration column
+    const parsedStartTime = parseTimeFormat(durationStr);
+    if (parsedStartTime) {
+      const endTime = addHours(parsedStartTime, 1);
+      schedules.push({
+        courseCode,
+        teacherName,
+        studentGroup,
+        startTime: parsedStartTime,
+        endTime,
       });
     }
   }
@@ -75,6 +119,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
     teachers: Array.from(teacherSet).map(name => ({ name })),
     studentGroups: Array.from(studentGroupSet).map(name => ({ name })),
     courses,
+    schedules: schedules.length > 0 ? schedules : undefined,
   };
 }
 
