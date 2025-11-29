@@ -273,16 +273,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Create classes from schedules if available
+      const createdClasses = [];
+      if (parsedData.schedules && parsedData.schedules.length > 0) {
+        // First, delete existing seed data to avoid conflicts
+        const allClasses = await storage.getAllClasses();
+        for (const classItem of allClasses) {
+          await storage.deleteClass(classItem.id);
+        }
+
+        for (const schedule of parsedData.schedules) {
+          const courseId = courseMap.get(schedule.courseCode);
+          const teacherId = teacherMap.get(schedule.teacherName);
+          const studentGroupId = studentGroupMap.get(schedule.studentGroup);
+
+          if (courseId && teacherId && studentGroupId) {
+            // Assign day based on course code hash to distribute across week
+            const courseCodeNum = schedule.courseCode.charCodeAt(schedule.courseCode.length - 1);
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            const day = days[courseCodeNum % 5];
+
+            const created = await storage.createClass({
+              courseId,
+              teacherId,
+              studentGroupId,
+              day,
+              startTime: schedule.startTime,
+              endTime: schedule.endTime,
+              hasConflict: false,
+            });
+            createdClasses.push(created);
+          }
+        }
+      }
+
       res.json({
         message: "CSV processed successfully",
         summary: {
           teachers: parsedData.teachers.length,
           studentGroups: parsedData.studentGroups.length,
           courses: parsedData.courses.length,
+          classesScheduled: createdClasses.length,
         },
         teacherIds: Object.fromEntries(teacherMap),
         studentGroupIds: Object.fromEntries(studentGroupMap),
         courseIds: Object.fromEntries(courseMap),
+        scheduledClasses: createdClasses,
       });
     } catch (error) {
       console.error("CSV parsing error:", error);
