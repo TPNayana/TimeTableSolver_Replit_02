@@ -288,10 +288,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const studentGroupId = studentGroupMap.get(schedule.studentGroup);
 
           if (courseId && teacherId && studentGroupId) {
-            // Assign day based on course code hash to distribute across week
-            const courseCodeNum = schedule.courseCode.charCodeAt(schedule.courseCode.length - 1);
-            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-            const day = days[courseCodeNum % 5];
+            // Use day from CSV if provided, otherwise assign based on course code hash
+            let day = schedule.day;
+            if (!day) {
+              const courseCodeNum = schedule.courseCode.charCodeAt(schedule.courseCode.length - 1);
+              const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+              day = days[courseCodeNum % 5];
+            }
 
             const created = await storage.createClass({
               courseId,

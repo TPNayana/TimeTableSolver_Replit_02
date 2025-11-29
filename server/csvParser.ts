@@ -11,7 +11,7 @@ export interface ParsedTimetableData {
   teachers: Array<{ name: string; department?: string }>;
   studentGroups: Array<{ name: string; department?: string }>;
   courses: Array<{ name: string; code: string; department?: string; duration: number }>;
-  schedules?: Array<{ courseCode: string; teacherName: string; studentGroup: string; startTime: string; endTime: string }>;
+  schedules?: Array<{ courseCode: string; teacherName: string; studentGroup: string; startTime: string; endTime: string; day?: string }>;
 }
 
 function parseTimeFormat(timeStr: string): string | null {
@@ -58,6 +58,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
   const teacherNameIdx = findColumnIndex(header, ['teacher name', 'teachername', 'teacher']);
   const studentGroupIdx = findColumnIndex(header, ['student group', 'studentgroup', 'group']);
   const durationIdx = findColumnIndex(header, ['duration', 'hours', 'start time', 'time']);
+  const dayIdx = findColumnIndex(header, ['day', 'day of week', 'dayofweek']);
   const departmentIdx = findColumnIndex(header, ['department', 'dept']);
 
   if (courseNameIdx === -1 || courseCodeIdx === -1 || teacherNameIdx === -1 || studentGroupIdx === -1) {
@@ -81,6 +82,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
     const teacherName = values[teacherNameIdx]?.trim();
     const studentGroup = values[studentGroupIdx]?.trim();
     const durationStr = durationIdx !== -1 ? values[durationIdx]?.trim() : '';
+    const dayStr = dayIdx !== -1 ? values[dayIdx]?.trim() : undefined;
     const department = departmentIdx !== -1 ? values[departmentIdx]?.trim() : undefined;
 
     if (!courseName || !courseCode || !teacherName || !studentGroup) {
@@ -111,6 +113,7 @@ export function parseCSV(csvContent: string): ParsedTimetableData {
         studentGroup,
         startTime: parsedStartTime,
         endTime,
+        day: dayStr,
       });
     }
   }
