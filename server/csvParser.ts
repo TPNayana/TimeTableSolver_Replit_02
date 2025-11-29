@@ -1,3 +1,5 @@
+import * as XLSX from 'xlsx';
+
 interface CSVRow {
   courseName?: string;
   courseCode?: string;
@@ -157,7 +159,6 @@ function parseCSVLine(line: string): string[] {
 }
 
 export function parseExcel(buffer: Buffer): ParsedTimetableData {
-  const XLSX = require('xlsx');
   const workbook = XLSX.read(buffer, { type: 'buffer' });
   const worksheet = workbook.Sheets[workbook.SheetNames[0]];
   
