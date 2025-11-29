@@ -35,43 +35,82 @@ export async function seedData() {
     department: "CS",
   });
 
-  // Physics Department Teachers
-  const drPhysics = await storage.createTeacher({
-    name: "Dr. Physics",
-    email: "physics@university.edu",
-    department: "PHY",
+  // Mechanical Engineering Teachers
+  const drMechanical = await storage.createTeacher({
+    name: "Dr. Mechanical",
+    email: "mechanical@university.edu",
+    department: "ME",
   });
 
-  const profQM = await storage.createTeacher({
-    name: "Prof. QM",
-    email: "qm@university.edu",
-    department: "PHY",
+  const profThermo = await storage.createTeacher({
+    name: "Prof. Thermo",
+    email: "thermo@university.edu",
+    department: "ME",
   });
 
-  // Chemistry Department Teachers
-  const drChemistry = await storage.createTeacher({
-    name: "Dr. Chemistry",
-    email: "chemistry@university.edu",
-    department: "CHEM",
+  // Civil Engineering Teachers
+  const drCivil = await storage.createTeacher({
+    name: "Dr. Civil",
+    email: "civil@university.edu",
+    department: "CE",
   });
 
-  const profOrganic = await storage.createTeacher({
-    name: "Prof. Organic",
-    email: "organic@university.edu",
-    department: "CHEM",
+  const profStructure = await storage.createTeacher({
+    name: "Prof. Structure",
+    email: "structure@university.edu",
+    department: "CE",
   });
 
-  // Biology Department Teachers
-  const drBiology = await storage.createTeacher({
-    name: "Dr. Biology",
-    email: "biology@university.edu",
-    department: "BIO",
+  // Electrical Engineering Teachers
+  const drElectrical = await storage.createTeacher({
+    name: "Dr. Electrical",
+    email: "electrical@university.edu",
+    department: "EE",
   });
 
-  const profMolecular = await storage.createTeacher({
-    name: "Prof. Molecular",
-    email: "molecular@university.edu",
-    department: "BIO",
+  const profPower = await storage.createTeacher({
+    name: "Prof. Power",
+    email: "power@university.edu",
+    department: "EE",
+  });
+
+  // Electronics Engineering Teachers
+  const drElectronics = await storage.createTeacher({
+    name: "Dr. Electronics",
+    email: "electronics@university.edu",
+    department: "Electronics",
+  });
+
+  const profMicro = await storage.createTeacher({
+    name: "Prof. Micro",
+    email: "micro@university.edu",
+    department: "Electronics",
+  });
+
+  // Chemical Engineering Teachers
+  const drChemical = await storage.createTeacher({
+    name: "Dr. Chemical",
+    email: "chemical@university.edu",
+    department: "ChE",
+  });
+
+  const profProcess = await storage.createTeacher({
+    name: "Prof. Process",
+    email: "process@university.edu",
+    department: "ChE",
+  });
+
+  // Aerospace Engineering Teachers
+  const drAerospace = await storage.createTeacher({
+    name: "Dr. Aerospace",
+    email: "aerospace@university.edu",
+    department: "AE",
+  });
+
+  const profFlight = await storage.createTeacher({
+    name: "Prof. Flight",
+    email: "flight@university.edu",
+    department: "AE",
   });
 
   // Create student groups
@@ -99,42 +138,81 @@ export async function seedData() {
     yearLevel: 2,
   });
 
-  // Physics Student Groups
-  const phy3a = await storage.createStudentGroup({
-    name: "PHY-3A",
-    department: "PHY",
+  // Mechanical Engineering Student Groups
+  const me3a = await storage.createStudentGroup({
+    name: "ME-3A",
+    department: "ME",
     yearLevel: 3,
   });
 
-  const phy2b = await storage.createStudentGroup({
-    name: "PHY-2B",
-    department: "PHY",
+  const me2b = await storage.createStudentGroup({
+    name: "ME-2B",
+    department: "ME",
     yearLevel: 2,
   });
 
-  // Chemistry Student Groups
-  const chem3a = await storage.createStudentGroup({
-    name: "CHEM-3A",
-    department: "CHEM",
+  // Civil Engineering Student Groups
+  const ce3a = await storage.createStudentGroup({
+    name: "CE-3A",
+    department: "CE",
     yearLevel: 3,
   });
 
-  const chem2a = await storage.createStudentGroup({
-    name: "CHEM-2A",
-    department: "CHEM",
+  const ce2a = await storage.createStudentGroup({
+    name: "CE-2A",
+    department: "CE",
     yearLevel: 2,
   });
 
-  // Biology Student Groups
-  const bio3b = await storage.createStudentGroup({
-    name: "BIO-3B",
-    department: "BIO",
+  // Electrical Engineering Student Groups
+  const ee3b = await storage.createStudentGroup({
+    name: "EE-3B",
+    department: "EE",
     yearLevel: 3,
   });
 
-  const bio2a = await storage.createStudentGroup({
-    name: "BIO-2A",
-    department: "BIO",
+  const ee2a = await storage.createStudentGroup({
+    name: "EE-2A",
+    department: "EE",
+    yearLevel: 2,
+  });
+
+  // Electronics Engineering Student Groups
+  const electronics3a = await storage.createStudentGroup({
+    name: "Electronics-3A",
+    department: "Electronics",
+    yearLevel: 3,
+  });
+
+  const electronics2b = await storage.createStudentGroup({
+    name: "Electronics-2B",
+    department: "Electronics",
+    yearLevel: 2,
+  });
+
+  // Chemical Engineering Student Groups
+  const che3a = await storage.createStudentGroup({
+    name: "ChE-3A",
+    department: "ChE",
+    yearLevel: 3,
+  });
+
+  const che2a = await storage.createStudentGroup({
+    name: "ChE-2A",
+    department: "ChE",
+    yearLevel: 2,
+  });
+
+  // Aerospace Engineering Student Groups
+  const ae3b = await storage.createStudentGroup({
+    name: "AE-3B",
+    department: "AE",
+    yearLevel: 3,
+  });
+
+  const ae2a = await storage.createStudentGroup({
+    name: "AE-2A",
+    department: "AE",
     yearLevel: 2,
   });
 
@@ -181,90 +259,177 @@ export async function seedData() {
     duration: 1,
   });
 
-  // Physics Courses
-  const mechanics = await storage.createCourse({
-    name: "Classical Mechanics",
-    code: "PHY101",
-    department: "PHY",
-    duration: 1,
-  });
-
-  const waves = await storage.createCourse({
-    name: "Waves and Oscillations",
-    code: "PHY201",
-    department: "PHY",
-    duration: 1,
-  });
-
-  const quantumMechanics = await storage.createCourse({
-    name: "Quantum Mechanics",
-    code: "PHY301",
-    department: "PHY",
-    duration: 1,
-  });
-
+  // Mechanical Engineering Courses
   const thermodynamics = await storage.createCourse({
     name: "Thermodynamics",
-    code: "PHY401",
-    department: "PHY",
+    code: "ME101",
+    department: "ME",
     duration: 1,
   });
 
-  // Chemistry Courses
-  const generalChemistry = await storage.createCourse({
-    name: "General Chemistry",
-    code: "CHEM101",
-    department: "CHEM",
+  const mechanics = await storage.createCourse({
+    name: "Mechanics of Materials",
+    code: "ME201",
+    department: "ME",
     duration: 1,
   });
 
-  const organicChemistry = await storage.createCourse({
-    name: "Organic Chemistry",
-    code: "CHEM201",
-    department: "CHEM",
+  const fluidMechanics = await storage.createCourse({
+    name: "Fluid Mechanics",
+    code: "ME301",
+    department: "ME",
     duration: 1,
   });
 
-  const physicalChemistry = await storage.createCourse({
-    name: "Physical Chemistry",
-    code: "CHEM301",
-    department: "CHEM",
+  const heatTransfer = await storage.createCourse({
+    name: "Heat Transfer",
+    code: "ME401",
+    department: "ME",
     duration: 1,
   });
 
-  const analyticalChemistry = await storage.createCourse({
-    name: "Analytical Chemistry",
-    code: "CHEM401",
-    department: "CHEM",
+  // Civil Engineering Courses
+  const structuralAnalysis = await storage.createCourse({
+    name: "Structural Analysis",
+    code: "CE101",
+    department: "CE",
     duration: 1,
   });
 
-  // Biology Courses
-  const cellBiology = await storage.createCourse({
-    name: "Cell Biology",
-    code: "BIO101",
-    department: "BIO",
+  const reinforcedConcrete = await storage.createCourse({
+    name: "Reinforced Concrete",
+    code: "CE201",
+    department: "CE",
     duration: 1,
   });
 
-  const genetics = await storage.createCourse({
-    name: "Genetics",
-    code: "BIO201",
-    department: "BIO",
+  const geotechnical = await storage.createCourse({
+    name: "Geotechnical Engineering",
+    code: "CE301",
+    department: "CE",
     duration: 1,
   });
 
-  const molecularBiology = await storage.createCourse({
-    name: "Molecular Biology",
-    code: "BIO301",
-    department: "BIO",
+  const hydraulics = await storage.createCourse({
+    name: "Hydraulics",
+    code: "CE401",
+    department: "CE",
     duration: 1,
   });
 
-  const ecology = await storage.createCourse({
-    name: "Ecology",
-    code: "BIO401",
-    department: "BIO",
+  // Electrical Engineering Courses
+  const circuitTheory = await storage.createCourse({
+    name: "Circuit Theory",
+    code: "EE101",
+    department: "EE",
+    duration: 1,
+  });
+
+  const signals = await storage.createCourse({
+    name: "Signals and Systems",
+    code: "EE201",
+    department: "EE",
+    duration: 1,
+  });
+
+  const powerSystems = await storage.createCourse({
+    name: "Power Systems",
+    code: "EE301",
+    department: "EE",
+    duration: 1,
+  });
+
+  const machines = await storage.createCourse({
+    name: "Electrical Machines",
+    code: "EE401",
+    department: "EE",
+    duration: 1,
+  });
+
+  // Electronics Engineering Courses
+  const digitalElectronics = await storage.createCourse({
+    name: "Digital Electronics",
+    code: "Electronics101",
+    department: "Electronics",
+    duration: 1,
+  });
+
+  const microcontrollers = await storage.createCourse({
+    name: "Microcontrollers",
+    code: "Electronics201",
+    department: "Electronics",
+    duration: 1,
+  });
+
+  const vlsi = await storage.createCourse({
+    name: "VLSI Design",
+    code: "Electronics301",
+    department: "Electronics",
+    duration: 1,
+  });
+
+  const embedded = await storage.createCourse({
+    name: "Embedded Systems",
+    code: "Electronics401",
+    department: "Electronics",
+    duration: 1,
+  });
+
+  // Chemical Engineering Courses
+  const processEngineering = await storage.createCourse({
+    name: "Process Engineering",
+    code: "ChE101",
+    department: "ChE",
+    duration: 1,
+  });
+
+  const unitOperations = await storage.createCourse({
+    name: "Unit Operations",
+    code: "ChE201",
+    department: "ChE",
+    duration: 1,
+  });
+
+  const processControl = await storage.createCourse({
+    name: "Process Control",
+    code: "ChE301",
+    department: "ChE",
+    duration: 1,
+  });
+
+  const reactionEngineering = await storage.createCourse({
+    name: "Reaction Engineering",
+    code: "ChE401",
+    department: "ChE",
+    duration: 1,
+  });
+
+  // Aerospace Engineering Courses
+  const aerodynamics = await storage.createCourse({
+    name: "Aerodynamics",
+    code: "AE101",
+    department: "AE",
+    duration: 1,
+  });
+
+  const flightMechanics = await storage.createCourse({
+    name: "Flight Mechanics",
+    code: "AE201",
+    department: "AE",
+    duration: 1,
+  });
+
+  const propulsion = await storage.createCourse({
+    name: "Propulsion Systems",
+    code: "AE301",
+    department: "AE",
+    duration: 1,
+  });
+
+  const aircraftDesign = await storage.createCourse({
+    name: "Aircraft Design",
+    code: "AE401",
+    department: "AE",
     duration: 1,
   });
 
@@ -329,11 +494,11 @@ export async function seedData() {
     hasConflict: false,
   });
 
-  // Physics Classes
+  // Mechanical Engineering Classes
   await storage.createClass({
-    courseId: mechanics.id,
-    teacherId: drPhysics.id,
-    studentGroupId: phy3a.id,
+    courseId: thermodynamics.id,
+    teacherId: drMechanical.id,
+    studentGroupId: me3a.id,
     day: "Monday",
     startTime: "11:00",
     endTime: "12:00",
@@ -341,9 +506,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: waves.id,
-    teacherId: profQM.id,
-    studentGroupId: phy2b.id,
+    courseId: mechanics.id,
+    teacherId: profThermo.id,
+    studentGroupId: me2b.id,
     day: "Tuesday",
     startTime: "10:00",
     endTime: "11:00",
@@ -351,9 +516,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: quantumMechanics.id,
-    teacherId: profQM.id,
-    studentGroupId: phy3a.id,
+    courseId: fluidMechanics.id,
+    teacherId: drMechanical.id,
+    studentGroupId: me3a.id,
     day: "Wednesday",
     startTime: "14:00",
     endTime: "15:00",
@@ -361,20 +526,20 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: thermodynamics.id,
-    teacherId: drPhysics.id,
-    studentGroupId: phy2b.id,
+    courseId: heatTransfer.id,
+    teacherId: profThermo.id,
+    studentGroupId: me2b.id,
     day: "Thursday",
     startTime: "09:00",
     endTime: "10:00",
     hasConflict: false,
   });
 
-  // Chemistry Classes
+  // Civil Engineering Classes
   await storage.createClass({
-    courseId: generalChemistry.id,
-    teacherId: drChemistry.id,
-    studentGroupId: chem3a.id,
+    courseId: structuralAnalysis.id,
+    teacherId: drCivil.id,
+    studentGroupId: ce3a.id,
     day: "Monday",
     startTime: "14:00",
     endTime: "15:00",
@@ -382,9 +547,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: organicChemistry.id,
-    teacherId: profOrganic.id,
-    studentGroupId: chem2a.id,
+    courseId: reinforcedConcrete.id,
+    teacherId: profStructure.id,
+    studentGroupId: ce2a.id,
     day: "Tuesday",
     startTime: "14:00",
     endTime: "15:00",
@@ -392,9 +557,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: physicalChemistry.id,
-    teacherId: drChemistry.id,
-    studentGroupId: chem3a.id,
+    courseId: geotechnical.id,
+    teacherId: drCivil.id,
+    studentGroupId: ce3a.id,
     day: "Wednesday",
     startTime: "10:00",
     endTime: "11:00",
@@ -402,20 +567,20 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: analyticalChemistry.id,
-    teacherId: profOrganic.id,
-    studentGroupId: chem2a.id,
+    courseId: hydraulics.id,
+    teacherId: profStructure.id,
+    studentGroupId: ce2a.id,
     day: "Thursday",
     startTime: "11:00",
     endTime: "12:00",
     hasConflict: false,
   });
 
-  // Biology Classes
+  // Electrical Engineering Classes
   await storage.createClass({
-    courseId: cellBiology.id,
-    teacherId: drBiology.id,
-    studentGroupId: bio3b.id,
+    courseId: circuitTheory.id,
+    teacherId: drElectrical.id,
+    studentGroupId: ee3b.id,
     day: "Monday",
     startTime: "15:00",
     endTime: "16:00",
@@ -423,9 +588,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: genetics.id,
-    teacherId: profMolecular.id,
-    studentGroupId: bio2a.id,
+    courseId: signals.id,
+    teacherId: profPower.id,
+    studentGroupId: ee2a.id,
     day: "Tuesday",
     startTime: "11:00",
     endTime: "12:00",
@@ -433,9 +598,9 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: molecularBiology.id,
-    teacherId: profMolecular.id,
-    studentGroupId: bio3b.id,
+    courseId: powerSystems.id,
+    teacherId: drElectrical.id,
+    studentGroupId: ee3b.id,
     day: "Wednesday",
     startTime: "11:00",
     endTime: "12:00",
@@ -443,12 +608,135 @@ export async function seedData() {
   });
 
   await storage.createClass({
-    courseId: ecology.id,
-    teacherId: drBiology.id,
-    studentGroupId: bio2a.id,
+    courseId: machines.id,
+    teacherId: profPower.id,
+    studentGroupId: ee2a.id,
     day: "Friday",
     startTime: "14:00",
     endTime: "15:00",
+    hasConflict: false,
+  });
+
+  // Electronics Engineering Classes
+  await storage.createClass({
+    courseId: digitalElectronics.id,
+    teacherId: drElectronics.id,
+    studentGroupId: electronics3a.id,
+    day: "Monday",
+    startTime: "10:00",
+    endTime: "11:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: microcontrollers.id,
+    teacherId: profMicro.id,
+    studentGroupId: electronics2b.id,
+    day: "Tuesday",
+    startTime: "09:00",
+    endTime: "10:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: vlsi.id,
+    teacherId: drElectronics.id,
+    studentGroupId: electronics3a.id,
+    day: "Wednesday",
+    startTime: "15:00",
+    endTime: "16:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: embedded.id,
+    teacherId: profMicro.id,
+    studentGroupId: electronics2b.id,
+    day: "Friday",
+    startTime: "10:00",
+    endTime: "11:00",
+    hasConflict: false,
+  });
+
+  // Chemical Engineering Classes
+  await storage.createClass({
+    courseId: processEngineering.id,
+    teacherId: drChemical.id,
+    studentGroupId: che3a.id,
+    day: "Monday",
+    startTime: "09:00",
+    endTime: "10:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: unitOperations.id,
+    teacherId: profProcess.id,
+    studentGroupId: che2a.id,
+    day: "Tuesday",
+    startTime: "15:00",
+    endTime: "16:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: processControl.id,
+    teacherId: drChemical.id,
+    studentGroupId: che3a.id,
+    day: "Thursday",
+    startTime: "14:00",
+    endTime: "15:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: reactionEngineering.id,
+    teacherId: profProcess.id,
+    studentGroupId: che2a.id,
+    day: "Friday",
+    startTime: "11:00",
+    endTime: "12:00",
+    hasConflict: false,
+  });
+
+  // Aerospace Engineering Classes
+  await storage.createClass({
+    courseId: aerodynamics.id,
+    teacherId: drAerospace.id,
+    studentGroupId: ae3b.id,
+    day: "Monday",
+    startTime: "10:00",
+    endTime: "11:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: flightMechanics.id,
+    teacherId: profFlight.id,
+    studentGroupId: ae2a.id,
+    day: "Wednesday",
+    startTime: "09:00",
+    endTime: "10:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: propulsion.id,
+    teacherId: drAerospace.id,
+    studentGroupId: ae3b.id,
+    day: "Thursday",
+    startTime: "15:00",
+    endTime: "16:00",
+    hasConflict: false,
+  });
+
+  await storage.createClass({
+    courseId: aircraftDesign.id,
+    teacherId: profFlight.id,
+    studentGroupId: ae2a.id,
+    day: "Friday",
+    startTime: "15:00",
+    endTime: "16:00",
     hasConflict: false,
   });
 
