@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { CalendarGrid } from "@/components/CalendarGrid";
+import { DailyView } from "@/components/DailyView";
 import { UploadModal } from "@/components/UploadModal";
 import { EditClassModal } from "@/components/EditClassModal";
 import { ConflictBanner } from "@/components/ConflictBanner";
@@ -33,6 +34,8 @@ export default function Home() {
   const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
   const [selectedTeachers, setSelectedTeachers] = useState<string[]>([]);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
+  const [viewMode, setViewMode] = useState<"daily" | "weekly">("weekly");
+  const [selectedDay, setSelectedDay] = useState<string>("Monday");
   const { toast } = useToast();
 
   const { data: events = [], isLoading } = useQuery<ClassEvent[]>({
@@ -162,13 +165,17 @@ export default function Home() {
             onGroupChange={setSelectedGroups}
             allGroups={uniqueGroups}
             onClearFilters={handleClearFilters}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            selectedDay={selectedDay}
+            onSelectedDayChange={setSelectedDay}
           />
           <div className="flex flex-col flex-1">
             <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
               <div className="flex items-center gap-4">
                 <SidebarTrigger data-testid="button-sidebar-toggle" />
                 <h2 className="text-lg font-semibold" data-testid="text-page-title">
-                  Weekly Schedule
+                  {viewMode === "daily" ? `Daily Schedule - ${selectedDay}` : "Weekly Schedule"}
                 </h2>
               </div>
               <ThemeToggle />
@@ -178,6 +185,13 @@ export default function Home() {
                 <div className="flex items-center justify-center h-full">
                   <p className="text-muted-foreground">Loading schedule...</p>
                 </div>
+              ) : viewMode === "daily" ? (
+                <DailyView
+                  events={filteredEvents}
+                  selectedDay={selectedDay}
+                  onEventClick={handleEventClick}
+                  onEventDragStart={(event) => console.log('Dragging:', event)}
+                />
               ) : (
                 <CalendarGrid
                   events={filteredEvents}

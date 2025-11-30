@@ -30,6 +30,10 @@ interface AppSidebarProps {
   onGroupChange?: (groups: string[]) => void;
   allGroups?: string[];
   onClearFilters?: () => void;
+  viewMode?: "daily" | "weekly";
+  onViewModeChange?: (mode: "daily" | "weekly") => void;
+  selectedDay?: string;
+  onSelectedDayChange?: (day: string) => void;
 }
 
 export function AppSidebar({
@@ -45,9 +49,13 @@ export function AppSidebar({
   onGroupChange = () => {},
   allGroups = [],
   onClearFilters = () => {},
+  viewMode = "weekly",
+  onViewModeChange = () => {},
+  selectedDay = "Monday",
+  onSelectedDayChange = () => {},
 }: AppSidebarProps) {
-  const [selectedView, setSelectedView] = useState<"daily" | "weekly">("weekly");
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   
   const toggleDepartment = (dept: string) => {
     onDepartmentChange(
@@ -95,18 +103,18 @@ export function AppSidebar({
             <div className="flex gap-2 px-4">
               <Button
                 size="sm"
-                variant={selectedView === "daily" ? "default" : "outline"}
+                variant={viewMode === "daily" ? "default" : "outline"}
                 className="flex-1"
-                onClick={() => setSelectedView("daily")}
+                onClick={() => onViewModeChange("daily")}
                 data-testid="button-view-daily"
               >
                 Daily
               </Button>
               <Button
                 size="sm"
-                variant={selectedView === "weekly" ? "default" : "outline"}
+                variant={viewMode === "weekly" ? "default" : "outline"}
                 className="flex-1"
-                onClick={() => setSelectedView("weekly")}
+                onClick={() => onViewModeChange("weekly")}
                 data-testid="button-view-weekly"
               >
                 Weekly
@@ -115,17 +123,27 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>DATE</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <div className="px-4">
-              <Button variant="outline" className="w-full justify-start gap-2" data-testid="button-date-picker">
-                <Calendar className="h-4 w-4" />
-                <span className="text-sm">Dec 9-13, 2024</span>
-              </Button>
-            </div>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {viewMode === "daily" && (
+          <SidebarGroup>
+            <SidebarGroupLabel>SELECT DAY</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <div className="px-4 space-y-2">
+                {days.map((day) => (
+                  <Button
+                    key={day}
+                    size="sm"
+                    variant={selectedDay === day ? "default" : "outline"}
+                    className="w-full justify-start"
+                    onClick={() => onSelectedDayChange(day)}
+                    data-testid={`button-day-${day.toLowerCase()}`}
+                  >
+                    {day}
+                  </Button>
+                ))}
+              </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         <Separator className="my-2" />
 
