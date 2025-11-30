@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ClassEventCard } from "./ClassEventCard";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { format24To12Hour } from "@/lib/timeFormatter";
 
 interface ClassEvent {
   id: string;
@@ -65,7 +66,7 @@ export function CalendarGrid({ events, onEventClick, onEventDragStart }: Calenda
               {timeSlots.map((time, timeIndex) => (
                 <div key={time} className="flex" data-testid={`row-time-${time}`}>
                   <div className="w-20 flex-shrink-0 border-r p-2 bg-muted/30">
-                    <span className="text-xs text-muted-foreground">{time}</span>
+                    <span className="text-xs text-muted-foreground">{format24To12Hour(time)}</span>
                   </div>
                   {days.map((day) => {
                     const slotEvents = getEventsForSlot(day, time);

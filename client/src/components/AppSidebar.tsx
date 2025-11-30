@@ -20,20 +20,42 @@ import { ChevronDown } from "lucide-react";
 interface AppSidebarProps {
   onUploadClick: () => void;
   onNewClassClick: () => void;
+  selectedDepartments?: string[];
+  onDepartmentChange?: (depts: string[]) => void;
+  selectedTeachers?: string[];
+  onTeacherChange?: (teachers: string[]) => void;
+  allTeachers?: string[];
+  onClearFilters?: () => void;
 }
 
-export function AppSidebar({ onUploadClick, onNewClassClick }: AppSidebarProps) {
+export function AppSidebar({
+  onUploadClick,
+  onNewClassClick,
+  selectedDepartments = [],
+  onDepartmentChange = () => {},
+  selectedTeachers = [],
+  onTeacherChange = () => {},
+  allTeachers = [],
+  onClearFilters = () => {},
+}: AppSidebarProps) {
   const [selectedView, setSelectedView] = useState<"daily" | "weekly">("weekly");
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>(["CS", "MATH"]);
   const [filtersOpen, setFiltersOpen] = useState(true);
 
-  const departments = ["CS", "MATH", "PHY", "CHEM", "BIO"];
+  const departments = ["CS", "MATH", "ME", "CE", "EE", "Electronics", "ChE", "AE"];
   
   const toggleDepartment = (dept: string) => {
-    setSelectedDepartments(prev => 
-      prev.includes(dept) 
-        ? prev.filter(d => d !== dept)
-        : [...prev, dept]
+    onDepartmentChange(
+      selectedDepartments.includes(dept)
+        ? selectedDepartments.filter(d => d !== dept)
+        : [...selectedDepartments, dept]
+    );
+  };
+
+  const toggleTeacher = (teacher: string) => {
+    onTeacherChange(
+      selectedTeachers.includes(teacher)
+        ? selectedTeachers.filter(t => t !== teacher)
+        : [...selectedTeachers, teacher]
     );
   };
 
@@ -103,7 +125,7 @@ export function AppSidebar({ onUploadClick, onNewClassClick }: AppSidebarProps) 
             </CollapsibleTrigger>
             <CollapsibleContent>
               <SidebarGroupContent>
-                <div className="px-4 space-y-3">
+                <div className="px-4 space-y-4">
                   <div>
                     <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 block">
                       Departments
@@ -122,6 +144,39 @@ export function AppSidebar({ onUploadClick, onNewClassClick }: AppSidebarProps) 
                       ))}
                     </div>
                   </div>
+
+                  {allTeachers.length > 0 && (
+                    <div>
+                      <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 block">
+                        Teachers
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {allTeachers.map((teacher) => (
+                          <Badge
+                            key={teacher}
+                            variant={selectedTeachers.includes(teacher) ? "default" : "outline"}
+                            className="cursor-pointer text-xs"
+                            onClick={() => toggleTeacher(teacher)}
+                            data-testid={`badge-teacher-${teacher.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            {teacher}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(selectedDepartments.length > 0 || selectedTeachers.length > 0) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={onClearFilters}
+                      data-testid="button-clear-filters"
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
                 </div>
               </SidebarGroupContent>
             </CollapsibleContent>

@@ -30,13 +30,28 @@ export default function Home() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<ClassEvent | null>(null);
   const [showConflictBanner, setShowConflictBanner] = useState(true);
+  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
+  const [selectedTeachers, setSelectedTeachers] = useState<string[]>([]);
   const { toast } = useToast();
 
   const { data: events = [], isLoading } = useQuery<ClassEvent[]>({
     queryKey: ['/api/classes/enriched'],
   });
 
-  const conflictCount = events.filter(e => e.hasConflict).length;
+  const uniqueTeachers = Array.from(new Set(events.map(e => e.teacherName))).sort();
+  
+  const filteredEvents = events.filter(event => {
+    const deptMatch = selectedDepartments.length === 0 || selectedDepartments.some(d => event.studentGroup.includes(d));
+    const teacherMatch = selectedTeachers.length === 0 || selectedTeachers.includes(event.teacherName);
+    return deptMatch && teacherMatch;
+  });
+
+  const conflictCount = filteredEvents.filter(e => e.hasConflict).length;
+
+  const handleClearFilters = () => {
+    setSelectedDepartments([]);
+    setSelectedTeachers([]);
+  };
 
   const handleEventClick = (event: ClassEvent) => {
     setSelectedEvent(event);
@@ -124,6 +139,12 @@ export default function Home() {
           <AppSidebar
             onUploadClick={() => setUploadModalOpen(true)}
             onNewClassClick={handleNewClass}
+            selectedDepartments={selectedDepartments}
+            onDepartmentChange={setSelectedDepartments}
+            selectedTeachers={selectedTeachers}
+            onTeacherChange={setSelectedTeachers}
+            allTeachers={uniqueTeachers}
+            onClearFilters={handleClearFilters}
           />
           <div className="flex flex-col flex-1">
             <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
@@ -142,7 +163,7 @@ export default function Home() {
                 </div>
               ) : (
                 <CalendarGrid
-                  events={events}
+                  events={filteredEvents}
                   onEventClick={handleEventClick}
                   onEventDragStart={(event) => console.log('Dragging:', event)}
                 />
