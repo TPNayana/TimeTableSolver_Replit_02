@@ -22,9 +22,13 @@ interface AppSidebarProps {
   onNewClassClick: () => void;
   selectedDepartments?: string[];
   onDepartmentChange?: (depts: string[]) => void;
+  allDepartments?: string[];
   selectedTeachers?: string[];
   onTeacherChange?: (teachers: string[]) => void;
   allTeachers?: string[];
+  selectedGroups?: string[];
+  onGroupChange?: (groups: string[]) => void;
+  allGroups?: string[];
   onClearFilters?: () => void;
 }
 
@@ -33,15 +37,17 @@ export function AppSidebar({
   onNewClassClick,
   selectedDepartments = [],
   onDepartmentChange = () => {},
+  allDepartments = [],
   selectedTeachers = [],
   onTeacherChange = () => {},
   allTeachers = [],
+  selectedGroups = [],
+  onGroupChange = () => {},
+  allGroups = [],
   onClearFilters = () => {},
 }: AppSidebarProps) {
   const [selectedView, setSelectedView] = useState<"daily" | "weekly">("weekly");
   const [filtersOpen, setFiltersOpen] = useState(true);
-
-  const departments = ["CS", "MATH", "ME", "CE", "EE", "Electronics", "ChE", "AE"];
   
   const toggleDepartment = (dept: string) => {
     onDepartmentChange(
@@ -56,6 +62,14 @@ export function AppSidebar({
       selectedTeachers.includes(teacher)
         ? selectedTeachers.filter(t => t !== teacher)
         : [...selectedTeachers, teacher]
+    );
+  };
+
+  const toggleGroup = (group: string) => {
+    onGroupChange(
+      selectedGroups.includes(group)
+        ? selectedGroups.filter(g => g !== group)
+        : [...selectedGroups, group]
     );
   };
 
@@ -126,24 +140,26 @@ export function AppSidebar({
             <CollapsibleContent>
               <SidebarGroupContent>
                 <div className="px-4 space-y-4">
-                  <div>
-                    <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 block">
-                      Departments
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {departments.map((dept) => (
-                        <Badge
-                          key={dept}
-                          variant={selectedDepartments.includes(dept) ? "default" : "outline"}
-                          className="cursor-pointer"
-                          onClick={() => toggleDepartment(dept)}
-                          data-testid={`badge-department-${dept.toLowerCase()}`}
-                        >
-                          {dept}
-                        </Badge>
-                      ))}
+                  {allDepartments.length > 0 && (
+                    <div>
+                      <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 block">
+                        Departments
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {allDepartments.map((dept) => (
+                          <Badge
+                            key={dept}
+                            variant={selectedDepartments.includes(dept) ? "default" : "outline"}
+                            className="cursor-pointer"
+                            onClick={() => toggleDepartment(dept)}
+                            data-testid={`badge-department-${dept.toLowerCase()}`}
+                          >
+                            {dept}
+                          </Badge>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {allTeachers.length > 0 && (
                     <div>
@@ -166,7 +182,28 @@ export function AppSidebar({
                     </div>
                   )}
 
-                  {(selectedDepartments.length > 0 || selectedTeachers.length > 0) && (
+                  {allGroups.length > 0 && (
+                    <div>
+                      <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 block">
+                        Groups
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {allGroups.map((group) => (
+                          <Badge
+                            key={group}
+                            variant={selectedGroups.includes(group) ? "default" : "outline"}
+                            className="cursor-pointer text-xs"
+                            onClick={() => toggleGroup(group)}
+                            data-testid={`badge-group-${group.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            {group}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(selectedDepartments.length > 0 || selectedTeachers.length > 0 || selectedGroups.length > 0) && (
                     <Button
                       size="sm"
                       variant="outline"

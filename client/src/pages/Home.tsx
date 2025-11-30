@@ -32,18 +32,30 @@ export default function Home() {
   const [showConflictBanner, setShowConflictBanner] = useState(true);
   const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
   const [selectedTeachers, setSelectedTeachers] = useState<string[]>([]);
+  const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const { toast } = useToast();
 
   const { data: events = [], isLoading } = useQuery<ClassEvent[]>({
     queryKey: ['/api/classes/enriched'],
   });
 
+  // Extract unique filter options dynamically from data
   const uniqueTeachers = Array.from(new Set(events.map(e => e.teacherName))).sort();
+  const uniqueGroups = Array.from(new Set(events.map(e => e.studentGroup))).sort();
+  const uniqueDepartments = Array.from(
+    new Set(
+      events.map(e => {
+        const parts = e.studentGroup.split('-');
+        return parts[0];
+      })
+    )
+  ).sort();
   
   const filteredEvents = events.filter(event => {
-    const deptMatch = selectedDepartments.length === 0 || selectedDepartments.some(d => event.studentGroup.includes(d));
+    const deptMatch = selectedDepartments.length === 0 || selectedDepartments.some(d => event.studentGroup.startsWith(d));
     const teacherMatch = selectedTeachers.length === 0 || selectedTeachers.includes(event.teacherName);
-    return deptMatch && teacherMatch;
+    const groupMatch = selectedGroups.length === 0 || selectedGroups.includes(event.studentGroup);
+    return deptMatch && teacherMatch && groupMatch;
   });
 
   const conflictCount = filteredEvents.filter(e => e.hasConflict).length;
@@ -51,6 +63,7 @@ export default function Home() {
   const handleClearFilters = () => {
     setSelectedDepartments([]);
     setSelectedTeachers([]);
+    setSelectedGroups([]);
   };
 
   const handleEventClick = (event: ClassEvent) => {
@@ -141,9 +154,13 @@ export default function Home() {
             onNewClassClick={handleNewClass}
             selectedDepartments={selectedDepartments}
             onDepartmentChange={setSelectedDepartments}
+            allDepartments={uniqueDepartments}
             selectedTeachers={selectedTeachers}
             onTeacherChange={setSelectedTeachers}
             allTeachers={uniqueTeachers}
+            selectedGroups={selectedGroups}
+            onGroupChange={setSelectedGroups}
+            allGroups={uniqueGroups}
             onClearFilters={handleClearFilters}
           />
           <div className="flex flex-col flex-1">
